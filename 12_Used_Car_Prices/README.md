@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 63596.68 private / 72785.60 public (late) |
+| My score | 63656.53 private / 72843.47 public (late) |
 | 1st place | 62917 |
 | 50th place | 63041 |
 
-## What worked
-GradientBoosting with LabelEncoder on all text columns, missing as "yok" (RMSE 72,957)
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-Dropping colour columns (73,007); removing >$1M cars from training (tiny gain, not used); DecisionTree 113,744
+**Final model:** Gradient Boosting regression on all columns, trained on all the data (validation R² 0.164, RMSE 68,188).
 
 ## Files
 - `Used_Car_Prices.ipynb` – notebook (English)

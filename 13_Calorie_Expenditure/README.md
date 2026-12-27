@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.06124 private / 0.05931 public (late) |
+| My score | 0.06109 private / 0.05973 public (late) |
 | 1st place | 0.05841 |
 | 50th place | 0.05855 |
 
-## What worked
-CatBoost on raw features (RMSE 3.58 full data, no negative predictions); algo_test on 100k sample
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-LinearRegression (11.13, 21k negatives); duration*heart-rate product helps linear (8.01) but not trees
+**Final model:** CatBoost regression on all columns (validation R² 0.997, RMSE 3.56); negative predictions set to 0.
 
 ## Files
 - `Calorie_Expenditure.ipynb` – notebook (English)

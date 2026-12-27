@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 347.27719 private / 355.47491 public (late) |
+| My score | 348.56461 private / 357.26031 public (late) |
 | 1st place | 327.388 |
 | 50th place | 328.818 |
 
-## What worked
-GradientBoosting on raw features (MAE 354.55); fruitset explains most of yield
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-Dropping 5 near-identical temperature columns (355.23); LinearRegression 370.61
+**Final model:** Gradient Boosting regression on all columns (validation R² 0.825, RMSE 555).
 
 ## Files
 - `Blueberry.ipynb` – notebook (English)

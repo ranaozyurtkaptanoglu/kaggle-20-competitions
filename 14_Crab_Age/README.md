@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 1.40654 private / 1.40822 public (late) |
+| My score | 1.42506 private / 1.42798 public (late) |
 | 1st place | 1.33429 |
 | 50th place | 1.33715 |
 
-## What worked
-CatBoost with Sex one-hot (MAE 1.3946), same winner as Abalone
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-Dropping Sex (1.4203); LinearRegression 1.478
+**Final model:** Gradient Boosting regression on all columns (validation R² 0.583, RMSE 2.06 months).
 
 ## Files
 - `Crab_Age.ipynb` – notebook (English)

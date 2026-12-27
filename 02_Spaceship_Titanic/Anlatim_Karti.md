@@ -1,19 +1,24 @@
 # Spaceship Titanic - Anlatım Kartı
 
-**Problem:** 2912 yılında Spaceship Titanic bir uzay-zaman anomalisine çarpıyor, yolcuların yarısı başka bir boyuta ışınlanıyor. 8.693 yolcunun kaydından öğrenip 4.277 yolcunun ışınlanıp ışınlanmadığını tahmin etmek. Metrik: doğruluk (accuracy). Sürekli açık yarışma.
+**Problem:** 2912 yılında Spaceship Titanic bir uzay-zaman anomalisine çarpıyor, yolcuların yarısı başka bir boyuta ışınlanıyor. 8.693 yolcunun kaydından öğrenip 4.277 yolcunun ışınlanıp ışınlanmadığını tahmin etmek. İki sınıflı sınıflandırma problemi. Metrik: doğruluk (accuracy).
 
-**Adım adım ne yaptık:**
-1. **Veriyi tanıdık:** 8.693 satır; gezegen, kriyo-uyku, kabin, varış yeri, yaş, VIP, beş harcama kalemi. Her sütunda yaklaşık %2 eksik var; hedef dengeli (%50,4 ışınlanmış).
-2. **Grafiklerle ipuçlarını bulduk:** Kriyo-uykudakilerin %81,8'i ışınlanmış (uyanıklarda %32,9). Europa'lılar (%65,9) ve 13 yaş altı çocuklar (%70) daha çok ışınlanmış. Harcama yapmayanlar çoğunlukla ışınlanmış, çünkü uyuyan yolcu harcama yapamıyor.
-3. **Eksikleri doldurduk:** Kategoriklerde mod, yaşta medyan, harcamalarda 0.
-4. **Kabini parçaladık:** "B/0/P" biçimindeki kabinden güverte ve taraf çıkardık (hocanın kodlarında olmayan tek ek: str.split). B güvertesinde ışınlanma %73,4, E güvertesinde %35,7.
-5. **Train ve testi birlikte hazırladık:** pd.concat ile birleştirip get_dummies uyguladık, hedefi boş olanları test olarak ayırdık.
-6. **Toplam harcamayı denedik:** Skor değişmedi (0,7915 → 0,791); kullanmadık.
-7. **Kabin bilgisini ekledik:** Skor 0,8024'e çıktı; en büyük kazanç.
-8. **Modelleri karşılaştırdık (algo_test):** CatBoost 0,8035 ile birinci, GradientBoosting 0,8024. Boosting modelleri Logistic Regression'ı (0,7918) geçti.
-9. **Final model:** Tüm veriyle CatBoost; en önemli özellikler spa, VR harcaması, kriyo-uyku, oda servisi, yemek. joblib ile kaydedildi.
-10. **Kaggle'a gönderdik:** Skor 0,80009 (kendi tahminimiz 0,8035); sıra yaklaşık 1.634 / 2.374.
+**Adım adım ne yaptık (yalnızca dersteki kodlarla):**
+1. **Veriyi tanıdık:** Her sütunda yaklaşık %2 eksik veri var; hedef dengeli (%50,4 ışınlanmış).
+2. **Grafiklerle inceledik:** Kriyo-uykudakilerin %81,8'i ışınlanmış (uyanıklarda %32,9). Europa'dan gelenler ve çocuklar daha sık ışınlanmış. Hiç harcama yapmayanların çoğu ışınlanmış, çünkü uyuyan yolcu harcama yapamıyor.
+3. **Veriyi hazırladık:** Eğitim ve test verisini `pd.concat` ile birleştirdik. Eksikleri mod, medyan ve 0 ile doldurduk. `PassengerId`, `Name` ve `Cabin` sütunlarını çıkardık (derste metin bölme görmediğimiz için Cabin'i ayrıştırmadık). True/False sütunlarını sayıya, gezegen ve varış noktasını `get_dummies` ile 0/1 sütunlarına çevirdik. Ardından derste öğrendiğimiz hedefi dolu ve boş satırlar yöntemiyle (`full`/`empty`) veriyi yeniden ayırdık.
+4. **Korelasyona baktık:** Hedefle en ilişkili sütun kriyo-uyku (0,46).
+5. **Hocanın `algo_test`'i ile denemeler yaptık:**
+   - Tüm sütunlar, ölçeksiz: Gradient Boosting 0,784
+   - MinMaxScaler ile ölçekli: Gradient Boosting 0,784 (ağaç modelleri ölçeklemeden etkilenmiyor)
+   - Toplam harcama sütunu eklenince: iyileşme yok
+   - Korelasyon altın kuralıyla 4 sütun: skor düştü (0,766)
+   - VIP çıkarılınca: değişiklik yok
+6. **Model seçtik:** Tüm sütunlarla, ölçeksiz Gradient Boosting (0,78).
+7. **Sonucu inceledik:** Işınlananları iyi yakalıyor (recall 0,85). Model en çok kriyo-uykuya, ardından spa, sanal gerçeklik ve oda servisi harcamalarına bakıyor (`feature_importances_`).
+8. **Modeli kaydettik, Kaggle dosyasını hazırladık:** Tahminler True/False biçimine çevrildi.
 
-**Neden bu model:** Harcamalar ve kriyo-uyku arasındaki etkileşimleri boosting modelleri daha iyi yakalıyor; CatBoost kendi ölçümümüzde en iyisiydi ve test skoru beklentiyle örtüştü.
+**Neden bu model:** Hocanın `algo_test`'inde her denemede en yüksek F1'i Gradient Boosting verdi.
 
-**Önemli ders:** Kendi ölçümümüz (0,8035) ile Kaggle skoru (0,8001) neredeyse aynı; büyük veride tahmin güvenilir. Üst sıralar yolcu grubu ve kabin numarası gibi metin işleme gerektiren özelliklerle ayrışıyor.
+**Önemli dersler:**
+- Hedefle korelasyonu düşük sütunlar tek başlarına zayıf görünse de birlikte modele bilgi katabilir.
+- Ağaç tabanlı modeller ölçeklemeden etkilenmez.

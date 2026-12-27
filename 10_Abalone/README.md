@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.14783 private / 0.14796 public (late) |
+| My score | 0.15409 private / 0.15462 public (late) |
 | 1st place | 0.14374 |
 | 50th place | 0.14431 |
 
-## What worked
-CatBoost on raw features with Sex one-hot (RMSE 1.8261); tree models never predict below 1 ring
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-Shell-weight ratio feature (XGB 1.8502 -> 1.8546); scaling had no effect on LinearRegression (1.9861); Lasso 3.18
+**Final model:** MLP regression (100, 50 hidden units) with MinMaxScaler.
 
 ## Files
 - `Abalone.ipynb` – notebook (English)

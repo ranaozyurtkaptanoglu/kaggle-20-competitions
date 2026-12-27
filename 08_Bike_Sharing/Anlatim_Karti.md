@@ -1,19 +1,21 @@
-# Bike Sharing Demand - Anlatım Kartı
+# Bisiklet Kiralama - Anlatım Kartı
 
-**Problem:** Washington D.C.'deki Capital Bikeshare sisteminin 2011-2012 kayıtlarından (tarih-saat, mevsim, tatil, iş günü, hava, sıcaklık, nem, rüzgâr) her saat kiralanacak bisiklet sayısını tahmin etmek. Eğitim her ayın 1-19. günleri (10.886 saat), test 20. günden ay sonuna (6.493 saat). Metrik: RMSLE.
+**Problem:** Washington D.C.'deki bisiklet paylaşım sisteminin saatlik kayıtlarından (tarih-saat, mevsim, tatil, hava, sıcaklık, nem, rüzgâr) her saat kaç bisiklet kiralanacağını tahmin etmek. Regresyon problemi. Yarışma metriği: RMSLE.
 
-**Adım adım ne yaptık:**
-1. **Veriyi tanıdık:** Eksik veri yok. Eğitimdeki casual ve registered sütunlarının toplamı hedefin kendisi ve testte yoklar; modele verseydik veri sızıntısı olurdu, sildik.
-2. **Tarihten bilgi çıkardık:** pd.to_datetime ile saat, ay, yıl ve haftanın gününü çıkardık. Ayın günü bilgisini kullanmadık, çünkü testteki günler eğitimde hiç yok.
-3. **Grafiklerle hikâyeyi bulduk:** İş günlerinde sabah 8 (480) ve akşam 17'de (529) zirve var: işe gidip gelenler. Tatillerde zirve öğlene kayıyor. 2012'de kullanım bir yılda %65 artmış. Yağmurlu havada kiralama yarıya iniyor.
-4. **Tarih bilgisini denedik:** RandomForest'ın hatası (RMSE) 153'ten 42,5'e düştü.
-5. **Negatif tahminleri yakaladık:** XGBoost ve CatBoost RMSE'de biraz daha iyi ama yüzlerce negatif bisiklet sayısı tahmin ediyor. RMSLE bunu çok ağır cezalandırıyor. RandomForest ve ExtraTrees hiç negatif tahmin vermiyor.
-6. **Zamana göre kontrol yaptık:** Ayın 1-14. günleriyle eğitip 15-19'u tahmin ettik (testin yapısına benzer); RandomForest 49,69, ExtraTrees 49,75.
-7. **Final model:** RandomForest; en önemli bilgi saat (%61), ardından yıl ve sıcaklık. joblib ile kaydedildi.
-8. **Kaggle'a gönderdik:** RMSLE 0,47043.
+**Adım adım ne yaptık (yalnızca dersteki kodlarla):**
+1. **Veriyi tanıdık:** 10.886 saat, eksik veri yok. Testte olmayan `casual` ve `registered` sütunlarını çıkardık.
+2. **Tarihten bilgi çıkardık:** `pd.to_datetime` ile saati, ayı, yılı ve gün adını (`dt.hour`, `dt.month`, `dt.year`, `dt.day_name()`) ayrı sütunlara aldık. Eğitimde ayın 1-19, testte 20-31. günleri olduğu için ayın gününü kullanmadık.
+3. **Grafiklerle inceledik:** İş günlerinde sabah 8 ve akşam 17'de iki zirve (işe gidiş-dönüş), tatillerde öğleden sonra tek zirve var. 2012'de kiralama %65 artmış; kötü havada düşüyor.
+4. **Hocanın 3. gün regresyon `algo_test`'i (22 model) ile denemeler yaptık:**
+   - Tarih bilgisi olmadan: R² 0,37
+   - Saat, ay, yıl ve günün adı eklenince: R² 0,96 (CatBoost)
+   - Korelasyon altın kuralıyla 5 sütun: R² 0,76 (iş günü çıkınca zirveler kayboldu)
+5. **Model seçtik:** Tarih bilgileriyle CatBoost (R² 0,956, RMSE 38 bisiklet).
+6. **Sonucu inceledik:** Model en çok saate, sonra iş gününe ve yıla bakıyor (`feature_importances_`). 70 negatif tahmin vardı; Kaggle dosyasında `np.where` ile 0 yaptık.
+7. **Modeli kaydettik, Kaggle dosyasını hazırladık.**
 
-**Neden bu model:** Negatif tahmin üretmeyen ve zaman sıralı kontrolde en iyi olan model RandomForest'tı.
+**Neden bu model:** Hocanın regresyon `algo_test`'inde en yüksek R²'yi CatBoost verdi.
 
-**Önemli ders:** Bir modelin hatası düşük görünse bile ürettiği tahminler mantıklı mı diye bakmak gerekir (negatif bisiklet sayısı olmaz). Test gelecekteki günlerden oluşuyorsa, kendi ölçümü de zamana göre ayırarak yapmak daha gerçekçi sonuç verir.
-
-**Geliştirme fikri (hocaya danışılacak):** Hedefin logaritmasıyla eğitmek RMSLE'yi genelde belirgin şekilde iyileştirir; bu, hocanın kodlarında olmayan bir ek gerektiriyor.
+**Önemli dersler:**
+- Zaman verisinde en değerli bilgi çoğu zaman tarihin içinde saklıdır (saat, gün, yıl).
+- Korelasyonu düşük bir sütun (iş günü), başka bir sütunla (saat) birlikte çok önemli olabilir.

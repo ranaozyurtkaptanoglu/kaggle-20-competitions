@@ -1,19 +1,24 @@
-# Obesity Risk - Anlatım Kartı
+# Obezite Riski - Anlatım Kartı
 
-**Problem:** Meksika, Peru ve Kolombiya'dan derlenen anket verisiyle kişilerin yedi kilo seviyesinden (Zayıf, Normal, Fazla Kilolu I-II, Obez I-II-III) hangisinde olduğunu tahmin etmek. 20.758 kişiden öğrenip 13.840 kişiyi tahmin ediyoruz. Metrik: doğruluk (accuracy). Kaggle Playground S4E2.
+**Problem:** Kişilerin yaşı, boyu, kilosu, yeme alışkanlıkları ve günlük hareketlerinden yedi kilo seviyesinden hangisinde olduğunu tahmin etmek (Zayıf, Normal, Fazla Kilolu I-II, Obez I-II-III). Yedi sınıflı sınıflandırma problemi. Metrik: doğruluk (accuracy).
 
-**Adım adım ne yaptık:**
-1. **Veriyi tanıdık:** Cinsiyet, yaş, boy, kilo, ailede fazla kilo öyküsü, yeme-içme, spor ve ulaşım alışkanlıkları. Hiç eksik veri yok; yedi seviye birbirine yakın sayıda.
-2. **BMI ile hikâyeyi gördük:** Hocamızın derste gösterdiği kilo / boy² formülüyle seviyeler neredeyse kusursuz sıralanıyor: Zayıf 17,6'dan Obez III'te 41,8'e. Etiketler büyük ölçüde BMI'a göre konmuş.
-3. **Cinsiyetin rolünü bulduk:** Obez II'deki 3.248 kişinin 3.240'ı erkek, Obez III'teki 4.046 kişinin 4.041'i kadın.
-4. **Aile öyküsüne baktık:** Ailesinde fazla kilo öyküsü olmayanların %74'ü Zayıf ya da Normal; neredeyse hiçbiri Obez II-III değil.
-5. **Train ve testi birlikte hazırladık:** Testte eğitimde olmayan bir değer vardı (alkolde "Always"); pd.concat ile birleştirip get_dummies uyguladık, hedefi boş olanları test olarak ayırdık.
-6. **BMI eklemeyi denedik:** Basit model KNN'i 0,8487'den 0,8791'e çıkardı, güçlü model XGBoost'u değiştirmedi (0,9048 → 0,9029). Ağaç modelleri bu ilişkiyi kendisi buluyor; kullanmadık.
-7. **Ölçeklemeyi denedik:** Logistic Regression ölçeksiz 0,6948, MinMaxScaler ile 0,8337.
-8. **Modelleri karşılaştırdık (algo_test):** XGBoost 0,9048, CatBoost 0,9043, GradientBoosting 0,9037; üç boosting modeli neredeyse berabere.
-9. **Final model:** Tüm veriyle XGBoost; en önemli özellikler cinsiyet (%31) ve kilo (%23). joblib ile kaydedildi.
-10. **Kaggle'a gönderdik:** Private 0,90055, public 0,91112 (kendi tahminimiz 0,9048). Zirve 0,9116.
+**Adım adım ne yaptık (yalnızca dersteki kodlarla):**
+1. **Veriyi tanıdık:** 20.758 kişi, eksik veri yok, yedi seviye dengeli.
+2. **Grafiklerle inceledik:** Derste yazdığımız BMI formülüyle seviyelerin BMI'a göre kusursuz sıralandığını gördük. Obez II neredeyse yalnızca erkeklerde, Obez III neredeyse yalnızca kadınlarda. Ailede fazla kilo öyküsü olmayanlar üst seviyelerde neredeyse hiç yok.
+3. **Veriyi hazırladık:** Test verisinde eğitimde olmayan bir değer bulunduğu için iki veriyi `pd.concat` ile birleştirdik. Seviyeleri `map` ile sayıya, metin sütunlarını `get_dummies` ile 0/1 sütunlarına çevirdik. Ardından derste öğrendiğimiz hedefi dolu ve boş satırlar yöntemiyle (`full`/`empty`) veriyi yeniden ayırdık.
+4. **Korelasyona baktık:** Kilonun korelasyonu 0,92 ile altın kuralın üst sınırını (0,90) aşıyor.
+5. **Hocanın `algo_test`'i ile denemeler yaptık:**
+   - Tüm sütunlar, ölçeksiz: Gradient Boosting 0,904
+   - MinMaxScaler ile ölçekli: Gradient Boosting yine 0,904; Logistic Regression 0,705'ten 0,820'ye çıktı
+   - BMI eklenince: basit modeller iyileşti, Gradient Boosting değişmedi
+   - Altın kurala körü körüne uyulunca kilo çıktı: skor 0,696'ya düştü
+   - Altın kural + kilo (alan bilgisiyle istisna): 0,849
+6. **Model seçtik:** Tüm sütunlarla, ölçeksiz Gradient Boosting (0,90).
+7. **Sonucu inceledik:** Obez II ve III neredeyse hatasız; en zor olanlar komşu seviyeler Fazla Kilolu I ve II. Model en çok kiloya, sonra sebze tüketimine, cinsiyete ve boya bakıyor (`feature_importances_`).
+8. **Modeli kaydettik, Kaggle dosyasını hazırladık.**
 
-**Neden bu model:** Boy, kilo ve cinsiyet arasındaki etkileşimi boosting modelleri kendiliğinden yakalıyor; XGBoost kendi ölçümümüzde en iyisiydi ve hazırlık gerektirmedi.
+**Neden bu model:** Hocanın `algo_test`'inde en yüksek F1'i Gradient Boosting verdi; ölçeklemeden de etkilenmiyor.
 
-**Önemli ders:** Güçlü modele hazır özellik (BMI) vermek her zaman işe yaramaz; asıl basit modellere yarar. Public skor zirveye çok yakın olsa da nihai sıralamayı belirleyen private skor daha düşük çıktı; bu yüzden kendi bölmeli ölçümümüze güvenmek önemli.
+**Önemli dersler:**
+- Altın kural bir başlangıç noktasıdır; alan bilgisi (obezite = kilo) gerektiğinde onu esnetir.
+- Ölçekleme Logistic Regression gibi modellere çok şey kazandırır, ağaç modellerini etkilemez.

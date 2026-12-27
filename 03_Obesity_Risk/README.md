@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.90055 private / 0.91112 public (late) |
+| My score | 0.90037 private / 0.90065 public (late) |
 | 1st place | 0.91157 |
 | 50th place | 0.91058 |
 
-## What worked
-XGBoost on raw features; get_dummies after train+test concat; trees need no scaling
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-BMI feature (XGB 0.9029 vs 0.9048); unscaled Logistic Regression (0.69)
+**Final model:** Gradient Boosting on all columns, text columns turned into numbers with get_dummies(drop_first=True).
 
 ## Files
 - `Obesity_Risk.ipynb` – notebook (English)

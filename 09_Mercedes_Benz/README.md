@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.54563 private / 0.54798 public (late) |
+| My score | 0.53984 private / 0.54747 public (late) |
 | 1st place | 0.55550 |
 | 50th place | 0.55315 |
 
-## What worked
-GradientBoosting with LabelEncoder (0.5423 vs get_dummies 0.521); removing y>150 outliers from training only (0.5494); dropping 12 constant columns
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-get_dummies; DecisionTree (0.17) and XGBoost (0.47) overfit the many 0/1 columns
+**Final model:** Gradient Boosting regression; the top 2% of testing times removed as outliers, constant columns dropped, LabelEncoder on X0-X8.
 
 ## Files
 - `Mercedes_Benz.ipynb` – notebook (English)

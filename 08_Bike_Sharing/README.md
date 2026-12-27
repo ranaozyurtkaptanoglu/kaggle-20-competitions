@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.47043 (late) |
+| My score | 0.62510 (late) |
 | 1st place | 0.33756 |
 | 50th place | 0.36945 |
 
-## What worked
-Hour/month/year/weekday from datetime (RMSE 153 -> 42.5); RandomForest with zero negative predictions; time-based check (train days 1-14, test 15-19)
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-XGBoost/CatBoost lower RMSE but 167/181 negative predictions (bad for RMSLE); linear models ~142; casual/registered dropped (leakage)
+**Final model:** CatBoost regression with hour, month, year and day-name columns; negative predictions set to 0.
 
 ## Files
 - `Bike_Sharing.ipynb` – notebook (English)

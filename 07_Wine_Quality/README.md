@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.51832 private / 0.49400 public (late) |
+| My score | 0.51888 private / 0.49830 public (late) |
 | 1st place | 0.59674 |
 | 50th place | 0.58220 |
 
-## What worked
-GradientBoosting regression + rounding (QWK 0.5144); choosing by QWK instead of accuracy [approved additions: cohen_kappa_score quadratic, .round()]
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-Classification (QWK 0.48); LogisticRegression best accuracy but QWK 0.42; alcohol*sulphates feature (0.5089); Lasso/ElasticNet predict a constant
+**Final model:** Gradient Boosting regression, predictions rounded to the nearest score.
 
 ## Files
 - `Wine_Quality.ipynb` – notebook (English)

@@ -1,19 +1,24 @@
-# Poisonous Mushrooms - Anlatım Kartı
+# Zehirli Mantarlar - Anlatım Kartı
 
-**Problem:** UCI mantar veri setinden yapay olarak üretilmiş 3,1 milyon mantarın şapka, solungaç, sap, halka, örtü, yaşam alanı ve mevsim bilgilerinden zehirli (p) mi yenilebilir (e) mi olduğunu tahmin etmek. 2,08 milyon test mantarı. Metrik: Matthews korelasyon katsayısı (MCC). Kaggle Playground S4E8.
+**Problem:** 3 milyondan fazla mantarın şapka, sap, solungaç, halka ve renk özelliklerinden zehirli (p) mi yenilebilir (e) mi olduğunu tahmin etmek. İki sınıflı sınıflandırma problemi. Metrik: Matthews korelasyon katsayısı (MCC).
 
-**Adım adım ne yaptık:**
-1. **Veriyi tanıdık:** %54,7 zehirli, hedef dengeli. Bazı sütunların neredeyse tamamı boş (örtü tipi %95, spor izi rengi %91). Veri yapay olduğu için sütunlarda birkaç kez görülen anlamsız harfler var.
-2. **Grafiklerle ipuçlarını bulduk:** Halka tipi "z" olanların %99,6'sı zehirli. Zehirli mantarlar daha küçük (medyan şapka 4,7'ye karşı 6,5). İlkbahar ve kışta zehirli oranı düşük.
-3. **Eksikliğin bilgi taşıdığını gördük:** Spor izi rengi kayıtlı olanların %74'ü zehirli, boş olanların %53'ü.
-4. **Hızlı denemek için 200 bin satırlık örneklem aldık.**
-5. **Eksikleri işaretlemeyi denedik:** "yok" diye ayrı değer yapmak (0,9906) en sık değerle doldurmaktan (0,9893) iyi.
-6. **Boş sütunları atmayı denedik:** Skor düştü (0,9902); tuttuk.
-7. **get_dummies ile LabelEncoder'ı karşılaştırdık:** İkisi de 0,9906; get_dummies 281 sütun, LabelEncoder 20 sütun. Tam veri belleğe sığsın diye LabelEncoder.
-8. **Modelleri karşılaştırdık (algo_test):** RandomForest 0,9912, CatBoost 0,9907, XGBoost 0,9906; doğrusal modeller LabelEncoder sayılarıyla çalışamadı (0,64).
-9. **Tam veriyle XGBoost:** 0,9912'ye çıktı ve 3,1 milyon satırı saniyeler içinde öğrendi. Final model; joblib ile kaydedildi.
-10. **Kaggle'a gönderdik:** Private 0,98233, public 0,98254 (MCC). Zirve 0,9851. Dosya 20 MB olduğu için Parquet biçiminde yüklendi.
+**Adım adım ne yaptık (yalnızca dersteki kodlarla):**
+1. **Veriyi tanıdık:** 3,1 milyon mantar, hedef dengeli (%55 zehirli). Bazı sütunların %90'ı boş; yapay veri olduğu için anlamsız harfler de var.
+2. **Grafiklerle inceledik:** Halka tipi 'z' olanların %99,6'sı zehirli. İlkbahar ve kış mantarları çoğunlukla yenilebilir. Zehirli mantarlar daha küçük ve ince. Spor izi renginin boş olması bile bir ipucu.
+3. **Veriyi hazırladık:** Veri çok büyük olduğu için derste kullandığımız `sample` ile 200.000 mantarlık örnek aldık ve büyük tabloyu `del` ile sildik. Metin sütunlarındaki eksikleri, derste `fillna('pending')` örneğinde yaptığımız gibi ayrı bir değerle doldurduk ve `LabelEncoder` ile sayıya çevirdik. Örnek ile testi `pd.concat` ile birleştirip derste öğrendiğimiz `full`/`empty` yöntemiyle yeniden ayırdık.
+4. **Korelasyona baktık:** Hiçbir sütun 0,20'ye ulaşmadığı için altın kural bu veride uygulanamadı.
+5. **Hocanın `algo_test`'i ile denemeler yaptık:**
+   - Tüm sütunlar, ölçeksiz: Random Forest 0,991
+   - MinMaxScaler ile ölçekli: değişiklik yok (ağaç modeli)
+   - Çoğu boş dört sütun çıkarılınca: fark binde birin altında
+6. **Model seçtik:** Tüm sütunlarla, ölçeksiz Random Forest (0,99).
+7. **Sonucu inceledik:** Zehirli ve yenilebilirleri eşit başarıyla ayırıyor. Önem pek çok sütuna dağılmış; en önemlisi sap kalınlığı (`feature_importances_`).
+8. **Modeli kaydettik, Kaggle dosyasını hazırladık.**
 
-**Neden bu model:** Tam veride en iyi skoru veren ve çok hızlı eğitilen model XGBoost'tu; örneklemdeki ilk üç model arasındaki fark binde birin altındaydı.
+**Neden bu model:** Hocanın `algo_test`'inde her denemede en yüksek F1'i Random Forest verdi. Harflerden gelen sayıların büyüklük anlamı olmadığı için ağaç modelleri doğrusal modellerden çok daha başarılı.
 
-**Önemli ders:** Eksik veri bazen bir bilgidir; doldurmak yerine işaretlemek daha iyi sonuç verebilir. Veri büyüdükçe model nadir durumları da öğrenir.
+**Önemli dersler:**
+- Çok büyük veride modelleri karşılaştırmak için örneklem yeterli olabilir.
+- Eksik olmak da bir bilgidir; ayrı bir değerle doldurmak bu bilgiyi korur.
+
+**Not:** Random Forest modeli yaklaşık 65 MB; GitHub'a tarayıcıdan yüklenebilecek boyutun (25 MB) üstünde.

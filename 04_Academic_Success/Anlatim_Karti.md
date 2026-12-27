@@ -1,17 +1,23 @@
-# Academic Success - Anlatım Kartı
+# Akademik Başarı - Anlatım Kartı
 
-**Problem:** Portekiz'deki bir yükseköğretim kurumunun kayıtlarından türetilen veriyle her öğrencinin mezun mu olacağını (Graduate), okulu mu bırakacağını (Dropout) yoksa hâlâ kayıtlı mı kalacağını (Enrolled) tahmin etmek. 76.518 öğrenciden öğrenip 51.012 öğrenciyi tahmin ediyoruz. Metrik: doğruluk (accuracy). Kaggle Playground S4E6.
+**Problem:** Öğrencilerin kayıt bilgileri, ailesi, ekonomik durumu ve ilk iki dönemdeki ders başarılarından mezun mu olacağını, okulu mu bırakacağını, yoksa hâlâ kayıtlı mı kalacağını tahmin etmek. Üç sınıflı sınıflandırma problemi. Metrik: doğruluk (accuracy).
 
-**Adım adım ne yaptık:**
-1. **Veriyi tanıdık:** Başvuru bilgileri, aile eğitimi ve mesleği, burs ve harç durumu, ilk iki dönemin ders başarısı, ekonomik göstergeler. Eksik veri yok, tüm sütunlar sayısal. Öğrencilerin %47,4'ü mezun, %33,1'i bırakmış, %19,5'i kayıtlı.
-2. **Grafiklerle ipuçlarını bulduk:** Okulu bırakanlar 2. dönemde ortalama 1,1 ders geçmiş (not ortalaması 3,8), mezunlar 6 ders (13,0). Giriş puanları birbirine yakın; başarıyı üniversitedeki ilk dönemler belirliyor.
-3. **Ekonomik etkenlere baktık:** Harcı ödenmemiş öğrencilerin %93,9'u okulu bırakmış, borçluların %76,5'i bırakmış, burslularınsa %82,4'ü mezun olmuş.
-4. **Ölçeklemeyi denedik:** Logistic Regression ölçeksiz 0,7365, MinMaxScaler ile 0,8175; sütunların aralıkları çok farklı.
-5. **Başarı oranı eklemeyi denedik:** Geçilen / alınan ders oranı XGBoost'u 0,8321'den 0,8305'e düşürdü; model bu bilgiyi zaten görüyor, kullanmadık.
-6. **Modelleri karşılaştırdık (algo_test):** Doğrusal modellere ölçekli veri, ağaç modellerine ham veri verdik. CatBoost 0,8322, XGBoost 0,8321, GradientBoosting 0,8275, ölçekli Logistic Regression 0,8175.
-7. **Final model:** Tüm veriyle CatBoost; en önemli bilgi 2. dönemde geçilen ders sayısı (%19), ardından 2. dönem not ortalaması ve 1. dönemde geçilen ders sayısı. joblib ile kaydedildi.
-8. **Kaggle'a gönderdik:** Private 0,83506, public 0,83395 (kendi tahminimiz 0,8322). Zirve 0,8404, 50. sıra 0,8381.
+**Adım adım ne yaptık (yalnızca dersteki kodlarla):**
+1. **Veriyi tanıdık:** 76.518 öğrenci, eksik veri yok, tüm sütunlar sayısal. %47 mezun, %33 okulu bırakmış, %20 hâlâ kayıtlı.
+2. **Grafiklerle inceledik:** Okulu bırakanlar ikinci dönemde ortalama 1 ders geçmiş, mezunlar 6 ders. Harcı ödenmemiş öğrencilerin %94'ü okulu bırakmış; burslu öğrencilerin %82'si mezun olmuş.
+3. **Veriyi hazırladık:** Sonuçları `map` ile sayıya çevirdik. GDP ve enflasyon sütunlarında negatif değerler olduğu için, hocanın `algo_test`'indeki MultinomialNB çalışabilsin diye denemelerde `MinMaxScaler` kullandık.
+4. **Korelasyona baktık:** Hedefle en ilişkili sütunlar dönemlerde geçilen ders sayısı ve not ortalamaları.
+5. **Hocanın `algo_test`'i ile denemeler yaptık:**
+   - Tüm sütunlar, ölçekli: Gradient Boosting 0,831
+   - Başarı oranı sütunları eklenince: değişiklik yok
+   - Korelasyon altın kuralıyla 12 sütun: 0,823 (KNN ise iyileşti)
+   - Bilgi taşımayan 3 sütun çıkarılınca: değişiklik yok
+6. **Model seçtik:** Tüm sütunlarla Gradient Boosting (0,83). Ağaç modeli ölçeklemeden etkilenmediği için son modeli ölçeksiz veriyle kurduk.
+7. **Sonucu inceledik:** Mezunları ve okulu bırakanları iyi ayırıyor; en zor grup hâlâ kayıtlı olanlar. Model ağırlıklı olarak ikinci dönemde geçilen ders sayısına bakıyor (`feature_importances_`).
+8. **Modeli kaydettik, Kaggle dosyasını hazırladık.**
 
-**Neden bu model:** CatBoost kendi ölçümümüzde en iyisiydi, hazırlık gerektirmedi ve Kaggle skoru beklentiyle örtüştü.
+**Neden bu model:** Hocanın `algo_test`'inde her denemede en yüksek F1'i Gradient Boosting verdi.
 
-**Önemli ders:** Yeni özellik eklemek her zaman iyileştirmez; önce deneyip ölçmek gerekir. Büyük veride kendi ölçümümüz Kaggle skorunu çok iyi tahmin etti. Yalnızca dersteki modellerle zirvenin yaklaşık 0,005 altındayız.
+**Önemli dersler:**
+- Negatif değer içeren veride MultinomialNB çalışmaz; MinMaxScaler değerleri 0-1 arasına getirerek bunu çözer.
+- İki uç grubun arasında kalan sınıf (hâlâ kayıtlı) her zaman en zor tahmin edilen sınıftır.

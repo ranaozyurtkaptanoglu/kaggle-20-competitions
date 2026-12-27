@@ -1,18 +1,21 @@
-# Mercedes-Benz Greener Manufacturing - Anlatım Kartı
+# Mercedes-Benz Test Süresi - Anlatım Kartı
 
-**Problem:** Mercedes-Benz araçlarının test bankosunda geçirdiği süreyi (saniye), 8 kategorik ve 368 adet 0/1 donanım sütunundan tahmin etmek. Sütunların anlamları gizli. 4.209 araçla öğrenip 4.209 aracı tahmin ediyoruz. Metrik: R².
+**Problem:** Mercedes-Benz araçlarının gizlenmiş donanım bilgilerinden (X0-X385) test bankosunda ne kadar kalacağını (saniye) tahmin etmek. Regresyon problemi. Metrik: R².
 
-**Adım adım ne yaptık:**
-1. **Veriyi tanıdık:** Sütun sayısı satır sayısına göre çok fazla. Ortalama test süresi 101 saniye, ama 265 saniyelik bir uç değer var; 150 saniyeyi aşan 15 araç.
-2. **Sabit sütunları bulduk:** 12 sütun her araçta aynı değeri taşıyor; attık.
-3. **Grafiklerle ipuçlarını bulduk:** X0 değerine göre ortalama süre 76'dan 152 saniyeye kadar değişiyor; X0 büyük olasılıkla aracın temel tipi. Donanım sütunlarından X314 ve X261 süreyle güçlü ilişkili.
-4. **Kategorikleri sayıya çevirmeyi denedik:** get_dummies 0,521, LabelEncoder 0,5423. Az veride çok sütun modelin dağılmasına yol açıyor; LabelEncoder seçildi.
-5. **Uç değerleri eğitimden çıkardık:** R² 0,5494'e çıktı (yalnızca eğitimden çıkarıldı, ölçüm kısmına dokunulmadı).
-6. **Tek sütunun gücünü gördük:** Yalnızca X0 ile R² 0,5437; tüm sütunlarla 0,5494.
-7. **Modelleri karşılaştırdık (algo_test):** GradientBoosting 0,5494, CatBoost 0,5334, Ridge 0,5187; DecisionTree 0,17.
-8. **Final model:** Uç değerler çıkarılmış veriyle GradientBoosting; en önemli sütunlar X314 (%60) ve X315. joblib ile kaydedildi.
-9. **Kaggle'a gönderdik:** Private 0,54563, public 0,54798. Zirve yaklaşık 0,555.
+**Adım adım ne yaptık (yalnızca dersteki kodlarla):**
+1. **Veriyi tanıdık:** 4.209 araç, 378 sütun, eksik veri yok. Test süresi ortalama 101 saniye; birkaç uç değer var (en uzun 265 saniye). 12 sütun her araçta aynı; bunları çıkardık.
+2. **Grafiklerle inceledik:** X0'a göre ortalama süre 76 ile 152 saniye arasında değişiyor. X314 ve X261 gibi bazı donanımlar test süresiyle güçlü ilişkili.
+3. **Veriyi hazırladık:** Eğitim ve testi `pd.concat` ile birleştirip harfli sütunları `LabelEncoder` ile sayıya çevirdik. Ardından derste öğrendiğimiz `full`/`empty` yöntemiyle veriyi yeniden ayırdık.
+4. **Hocanın 3. gün regresyon `algo_test`'i (22 model) ile denemeler yaptık:**
+   - LabelEncoder ile: Gradient Boosting R² 0,587
+   - get_dummies ile: doğrusal OMP 0,596, Gradient Boosting düştü
+   - Derste ev fiyatında kullandığımız `quantile(q=.98)` ile uç değerler atılınca: Gradient Boosting 0,683
+5. **Model seçtik:** Uç değerler atılmış, LabelEncoder'lı veriyle Gradient Boosting (RMSE 6,4 saniye).
+6. **Sonucu inceledik:** Model en çok X314'e bakıyor (%61) (`feature_importances_`).
+7. **Modeli kaydettik, Kaggle dosyasını hazırladık.**
 
-**Neden bu model:** Kendi 5 bölmeli ölçümümüzde açık ara en iyisiydi ve Kaggle skoru beklentiyle örtüştü.
+**Neden bu model:** Hocanın regresyon `algo_test`'inde en yüksek R²'yi Gradient Boosting verdi.
 
-**Önemli ders:** Az sayıda uç değer bütün modeli bozabilir; onları eğitimden çıkarmak işe yarar. Çok sütunlu verilerde bilginin büyük kısmı bazen tek bir sütunda toplanmıştır.
+**Önemli dersler:**
+- Ağaç modelleri için harfli sütunu tek sütunda tutmak (LabelEncoder) daha iyi; doğrusal modeller get_dummies'i seviyor.
+- Uç değerleri atmak eğitimi sadeleştirir; ama test bölümünden de atıldığında skor olduğundan iyi görünebilir.

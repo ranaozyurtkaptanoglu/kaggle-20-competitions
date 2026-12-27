@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.80009 (rank ~1634/2374) |
+| My score | 0.79541 |
 | 1st place | 0.86088 (#1-2 suspicious) |
 | 50th place | 0.82721 |
 
-## What worked
-Cabin deck/side (+0.011), spending NaN = 0, CatBoost best (0.8035 in 5-split average)
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-Total spending feature (no change), scaling (worse for tree models), DecisionTree overfits
+**Final model:** Gradient Boosting on all columns (Cabin, Name and PassengerId dropped), no scaling.
 
 ## Files
 - `Spaceship_Titanic.ipynb` – notebook (English)

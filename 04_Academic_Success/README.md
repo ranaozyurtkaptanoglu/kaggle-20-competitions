@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.83506 private / 0.83395 public (late) |
+| My score | 0.83033 private / 0.82817 public (late) |
 | 1st place | 0.84035 |
 | 50th place | 0.83805 |
 
-## What worked
-CatBoost on raw features (0.8322 CV); MinMax scaling for LR (0.7365 -> 0.8175)
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-approved/enrolled ratio features (XGB 0.8321 -> 0.8305)
+**Final model:** Gradient Boosting on all raw columns.
 
 ## Files
 - `Academic_Success.ipynb` – notebook (English)

@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.73534 |
+| My score | 0.69565 |
 | 1st place | 0.80718 (#1 overfit 1.0) |
 | 50th place | 0.75236 |
 
-## What worked
-Dropping color (+), MinMaxScaler (+), Logistic Regression best in 5-split average (0.781)
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-Color (-0.027), product features (-0.011), tree models overfit, BernoulliNB fails on continuous data
+**Final model:** AdaBoost on the four body measurements plus two product columns (hair x soul, bone x flesh), colour dropped, MinMaxScaler.
 
 ## Files
 - `Ghouls.ipynb` – notebook (English)

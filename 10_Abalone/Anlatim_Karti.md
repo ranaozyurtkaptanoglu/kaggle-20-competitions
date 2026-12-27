@@ -1,17 +1,22 @@
-# Abalone - Anlatım Kartı
+# Abalone (Deniz Salyangozu) - Anlatım Kartı
 
-**Problem:** Abalone deniz salyangozunun yaşını (kabuk halka sayısı), kabuğu kesip mikroskopla saymak yerine dışarıdan ölçülebilen özelliklerden tahmin etmek: cinsiyet (erkek, dişi, yavru), uzunluk, çap, yükseklik ve dört ağırlık. 90.615 salyangozla öğrenip 60.411'ini tahmin ediyoruz. Metrik: RMSLE. Kaggle Playground S4E4.
+**Problem:** Deniz salyangozlarının cinsiyeti, boyutları ve ağırlıklarından halka sayısını, yani yaşını tahmin etmek (mikroskopla halka saymak yerine). Regresyon problemi. Yarışma metriği: RMSLE.
 
-**Adım adım ne yaptık:**
-1. **Veriyi tanıdık:** Eksik veri yok. Halka sayısı 1-29 arası, ortalama 9,7.
-2. **Grafiklerle ipuçlarını bulduk:** Yavruların ortalama halka sayısı 7,5, yetişkinlerinki 11 civarında. En güçlü ilişki kabuk ağırlığıyla (0,69): yaşlandıkça kabuk kalınlaşıyor. Aynı ağırlıkta farklı yaşlar olduğu için hatanın bir kısmı kaçınılmaz.
-3. **Cinsiyeti get_dummies ile sayıya çevirdik.**
-4. **Ölçeklemeyi denedik:** Doğrusal regresyonda hiç fark yok (1,9861). Logistic Regression'ın aksine doğrusal regresyon katsayıları ölçeğe göre kendini ayarlıyor.
-5. **Kabuk oranı eklemeyi denedik:** Hata arttı (1,8502 → 1,8546); kullanmadık.
-6. **Modelleri karşılaştırdık (algo_test):** CatBoost 1,8261, XGBoost 1,8502, RandomForest 1,8787. Doğrusal modeller 1'in altında tahminler verdi, ağaç modelleri vermedi.
-7. **Final model:** Tüm veriyle CatBoost; en önemli özellikler kabuk ağırlığı (%45) ve et ağırlığı (%25). joblib ile kaydedildi.
-8. **Kaggle'a gönderdik:** Private 0,14783, public 0,14796 (RMSLE). Zirve yaklaşık 0,1437.
+**Adım adım ne yaptık (yalnızca dersteki kodlarla):**
+1. **Veriyi tanıdık:** 90.615 salyangoz, eksik veri yok; halka sayısı 1-29, ortalama 9,7.
+2. **Grafiklerle inceledik:** Yavruların halka sayısı düşük; tüm ölçümler yaşla ilişkili, en güçlüsü kabuk ağırlığı (0,69). İlişki düz bir çizgi değil.
+3. **Veriyi hazırladık:** Cinsiyeti `get_dummies` ile sayıya çevirdik.
+4. **Hocanın 3. gün regresyon `algo_test`'i (22 model) ile denemeler yaptık:** Veri büyük olduğu için karşılaştırmayı derste kullandığımız `sample` ile 10.000'lik örnekte yaptık.
+   - Tüm sütunlar: MLP en iyi (R² ~0,65), Gradient Boosting ve CatBoost çok yakın
+   - Kabuk oranı eklenince: değişiklik yok
+   - Cinsiyet çıkarılınca: fark binde birler düzeyinde
+5. **Model seçtik:** Tüm sütunlarla MLP, `algo_test`'teki ayarla ve MinMaxScaler ile; tüm veriyle eğitildi (R² 0,64, RMSE 1,9 halka).
+6. **Sonucu inceledik:** Genç salyangozlar iyi tahmin ediliyor; yaşlılarda tahmin düşük kalıyor.
+7. **Modeli ve ölçekleyiciyi kaydettik, Kaggle dosyasını hazırladık.**
 
-**Neden bu model:** CatBoost hem RMSE'de hem de kendi RMSLE kontrolümüzde en iyisiydi ve hiç mantıksız tahmin üretmedi.
+**Neden bu model:** Hocanın regresyon `algo_test`'inde tüm sütunlarla en yüksek R²'yi MLP verdi.
 
-**Önemli ders:** Ölçekleme her model için gerekli değil; adım adım öğrenen modellerde (Logistic Regression, KNN) önemli, doğrusal regresyonda ve ağaçlarda etkisiz. Tahminlerin mantıklı aralıkta olup olmadığını kontrol etmek gerekir.
+**Önemli dersler:**
+- Büyük veride modelleri karşılaştırmak için örneklem yeterli; son model tüm veriyle kurulur.
+- İlişki doğrusal değilse eğri çizebilen modeller (MLP, ağaç modelleri) doğrusal regresyonu geçer.
+- MLP gibi modellerin skoru çalıştırmadan çalıştırmaya biraz değişir.

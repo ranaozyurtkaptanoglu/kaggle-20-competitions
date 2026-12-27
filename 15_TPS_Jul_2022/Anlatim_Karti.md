@@ -1,18 +1,22 @@
-# Tabular Playground Series Jul 2022 (Kümeleme) - Anlatım Kartı
+# TPS Jul 2022 (Kümeleme) - Anlatım Kartı
 
-**Problem:** Etiketi olmayan 98.000 satırlık veriyi, 29 sayısal sütuna bakarak benzer gruplara (kümelere) ayırmak. Kaggle bulduğumuz grupları gerçek gruplarla Adjusted Rand Index (ARI) ile karşılaştırıyor: 1 birebir aynı, 0 rastgele. 1.254 takım yarıştı.
+**Problem:** Hedef sütunu olmayan 98.000 satır ve 29 sayısal sütunluk veride satırları benzerliklerine göre gruplara ayırmak. Kümeleme problemi; yarışma metriği Adjusted Rand Index (ARI). Kaggle Tabular Playground Series, Temmuz 2022.
 
-**Adım adım ne yaptık:**
-1. **Veriyi tanıdık:** Eksik veri yok. Sütunlar üç farklı tipte: standart normal ondalıklılar, 0-44 arası tam sayılar ve daha geniş dağılımlı ondalıklılar.
-2. **İlişki tablosuyla gürültüyü ayıkladık:** 15 sütun hiçbir sütunla ilişkili değil (en fazla 0,01). Bunlar gürültü. Kalan 14 sütun (f_07-f_13, f_22-f_28) birbirleriyle ilişkili; grup yapısı bunlarda saklı.
-3. **Ölçekledik:** KMeans uzaklık hesapladığı için StandardScaler kullandık.
-4. **Küme sayısını aradık:** Dirsek yönteminde net bir kırılma yok. Silhouette çok düşük (0,07-0,08) çıktı, çünkü gruplar iç içe geçmiş. Gürültüyü çıkarmak silhouette'i ikiye katladı.
-5. **Kaggle'ın geri bildirimiyle denedik:** Etiket olmadığı için seçimleri kendi verimizde ölçemedik. Bu yüzden beş farklı dosya gönderdik. Gürültüyü çıkarmak skoru çok az artırdı (0,2419'dan 0,2421'e). En iyi küme sayısı 6 çıktı (0,26117).
-6. **Final model:** Seçili 14 sütunla, 6 kümeli KMeans. Model ve ölçekleyici joblib ile kaydedildi.
-7. **Sonuç:** Özel tablo 0,26117, açık tablo 0,25747 ARI. Birincinin skoru 0,83130.
+**Adım adım ne yaptık (yalnızca 4. gün kümeleme dersindeki kodlarla):**
+1. **Veriyi tanıdık:** Eksik veri yok; sütunlar üç gruba ayrılıyor.
+2. **Korelasyonla gürültüyü bulduk:** 15 sütunun (f_00-f_06, f_14-f_21) hiçbir sütunla ilişkisi 0,01'i geçmiyor; grup yapısı kalan 14 sütunda.
+3. **Veriyi hazırladık:** Uzaklık hesabı için StandardScaler ile ölçekledik. Silhouette büyük veride yavaş olduğu için karşılaştırmaları `sample` ile 10.000 satırda yaptık.
+4. **Hocanın kümeleme yöntemleriyle denemeler yaptık:**
+   - A. Tüm 29 sütunla elbow döngüsü (KMeans + silhouette): silhouette 0,03-0,04
+   - B. Seçili 14 sütunla: silhouette yaklaşık iki katı (0,08); KElbowVisualizer dirseği 5'te işaretledi ama belirgin bir kırılma yok
+   - C. Dendrogram ve AgglomerativeClustering: silhouette 0,031, KMeans'in altında
+   - D. DBSCAN: bütün noktaları gürültü (-1) saydı, hiç küme bulamadı
+5. **Kaggle'ın geri bildirimiyle küme sayısını seçtik:** Önceki gönderimlerde en iyi ARI seçili 14 sütun ve 6 kümeyle geldi (özel tablo 0,26117).
+6. **Final model:** Seçili 14 sütunla, tüm veride KMeans(6); model ve ölçekleyici kaydedildi.
 
-**Neden bu model:** Hocamızın kümeleme dersindeki araçlar arasında bu büyüklükte veriye uygulanabilen yöntem KMeans. Hiyerarşik kümeleme 98.000 satırda bellek açısından çok ağır.
+**Neden bu model:** Hocanın kümeleme yöntemleri arasında bu veride en iyi ayrımı KMeans verdi; küme sayısını Kaggle'ın ARI geri bildirimi belirledi.
 
-**Önemli ders:** Bir algoritmanın varsayımları veriye uymuyorsa ayar yapmak sınırlı fayda sağlar. KMeans yuvarlak ve eşit büyüklükte gruplar arar; bu verideki gruplar ise farklı şekilli ve iç içe. Etiketsiz veride de ilişki tablosu hangi sütunların bilgi taşıdığını gösterebilir.
-
-**Geliştirme fikri (hocaya danışılacak):** En iyi takımlar Gaussian Mixture (BayesianGaussianMixture) kullandı. Bu model her kümenin kendi şeklini öğrenebiliyor ve ARI'yi 0,6'nın üzerine çıkarabilir. Ancak hocanın kodlarında yok.
+**Önemli dersler:**
+- Etiketsiz veride de korelasyon tablosu gürültü sütunlarını gösterebilir.
+- Silhouette ve dirsek yöntemi küme sayısını her zaman net göstermez.
+- KMeans grupları yuvarlak ve benzer büyüklükte varsayar; gruplar farklı biçimdeyse sınırlı kalır (birincinin ARI'si 0,83).

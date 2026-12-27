@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.62288 (late) |
+| My score | 0.61749 (late) |
 | 1st place | 0.76526 |
 | 50th place | 0.65932 |
 
-## What worked
-CountVectorizer with word pairs (1,2) + LogisticRegression (0.6622 random split); sentence-based check (0.5913) for honest estimate
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-TF-IDF (0.6374); BernoulliNB 0.6018, DecisionTree 0.6007, RandomForest 0.6334 (slow)
+**Final model:** Pipeline of CountVectorizer (single words and word pairs) + Logistic Regression.
 
 ## Files
 - `Movie_Reviews.ipynb` – notebook (English)

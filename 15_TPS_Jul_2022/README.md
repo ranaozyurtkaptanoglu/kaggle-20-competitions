@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.26117 private / 0.25747 public (late; 5 submissions compared) |
+| My score | 0.26111 private / 0.25739 public (late) |
 | 1st place | 0.83130 |
 | 50th place | 0.81986 |
 
-## What worked
-Correlation table separates 14 informative columns from 15 noise columns; StandardScaler + KMeans; k chosen with Kaggle feedback (k=6 best)
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-Silhouette/elbow give no clear k; noise removal barely changed ARI (0.24185 -> 0.24205); KMeans assumes round equal-size clusters
+**Final model:** KMeans with 6 clusters on the 14 informative columns (StandardScaler).
 
 ## Files
 - `TPS_Jul_2022.ipynb` – notebook (English)

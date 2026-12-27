@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.86709 private / 0.86735 public (late) |
+| My score | 0.86553 private / 0.86571 public (late) |
 | 1st place | 0.86905 |
 | 50th place | 0.86899 |
 
-## What worked
-Sum of the 20 risk scores as a feature (XGB 0.8107 -> 0.8668); CatBoost on full data
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-XGBoost without the sum (0.8107); LinearRegression 0.8445
+**Final model:** Gradient Boosting regression on the 20 factors plus their total (validation R² 0.866).
 
 ## Files
 - `Flood_Prediction.ipynb` – notebook (English)

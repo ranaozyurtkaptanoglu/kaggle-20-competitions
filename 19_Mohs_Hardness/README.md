@@ -8,15 +8,14 @@
 
 | | Score |
 |---|---|
-| My score | 0.64108 private / 0.64068 public (late) |
+| My score | 0.65065 private / 0.62353 public (late) |
 | 1st place | — |
 | 50th place | — |
 
-## What worked
-CatBoost on raw features (MAE 0.903; also best by MedAE); scaling helped KNN (1.062 -> 0.998)
+## Approach
+Only methods taught in the course were used.
 
-## What did not work
-LinearRegression 1.18; DecisionTree 1.21
+**Final model:** HistGradientBoosting regression on all columns (validation R² 0.467, RMSE 1.20).
 
 ## Files
 - `Mohs_Hardness.ipynb` – notebook (English)

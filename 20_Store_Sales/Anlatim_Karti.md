@@ -1,18 +1,22 @@
-# Store Sales Time Series Forecasting - Anlatım Kartı
+# Store Sales - Anlatım Kartı
 
-**Problem:** Ekvador'daki Favorita market zincirinin 54 mağazasında 33 ürün grubunun 16 günlük (16-31 Ağustos 2017) günlük satışını tahmin etmek. 2013'ten bu yana yaklaşık 3 milyon satırlık geçmiş satış var. Metrik: RMSLE. Sürekli açık bir başlangıç yarışması.
+**Problem:** Ekvador'daki Corporación Favorita market zincirinin 54 mağazasında 33 ürün grubunun 16-31 Ağustos 2017 satışlarını tahmin etmek. 2013-2017 arası 3 milyon satırlık günlük satış verisi var. Tarihli regresyon; yarışma metriği RMSLE.
 
-**Adım adım ne yaptık:**
-1. **Veriyi tanıdık:** Satırların %31'inde satış sıfır, çünkü bazı mağazalar bazı ürünleri hiç satmıyor. Ürün grupları arasında çok büyük farklar var: temel gıda günde 3.777 birim, kitap 0,07 birim.
-2. **Grafiklerle hikâyeyi bulduk:** Satışlar yıllar içinde artıyor ve yılbaşında sıfıra düşüyor. Hafta sonu satışlar hafta içinin yaklaşık 1,3 katı.
-3. **Geçmişten özellikler ürettik:** Her mağaza-ürün grubu için son 14 günün ortalamasını, son 8 haftada haftanın gününe göre ortalamayı ve bunların birleşimini (groupby ve merge ile) hesapladık.
-4. **Zamana göre kontrol yaptık:** Son 16 günü ayırdık ve ortalamaları yalnızca öncesinden hesapladık. Basit ortalama 320, haftanın günüyle düzeltilmiş ortalama 298 RMSE verdi.
-5. **Ağaç modellerini denedik:** XGBoost ve RandomForest neredeyse aynı RMSE'yi verdi (292). Ama XGBoost 1.815 negatif satış tahmin etti; RandomForest hiç etmedi.
-6. **Final model:** RandomForest. Testten hemen önceki 16 günle eğitildi. Kararın %63'ü haftanın gününe göre ortalamaya dayanıyor. Model sıkıştırılarak joblib ile kaydedildi.
-7. **Kaggle'a gönderdik:** 0,51599 RMSLE.
+**Adım adım ne yaptık (yalnızca dersteki kodlarla, Bike Sharing ödevindeki gibi):**
+1. **Veriyi tanıdık:** Eksik veri yok; satırların önemli kısmı sıfır satış.
+2. **Grafiklerle inceledik:** Satışlar yıllar içinde artıyor, yılbaşında sıfıra düşüyor. 2017'de en yoğun günler pazar ve cumartesi. Ürün grupları arasında çok büyük fark var; promosyon satışla en güçlü ilişkili sütun (0,58).
+3. **Veriyi hazırladık:** Yalnızca 2017 verisini aldık; eğitim ve testi birleştirip tarihten ay, gün ve gün adı çıkardık, ürün grubunu LabelEncoder, gün adını get_dummies ile sayıya çevirdik.
+4. **Hocanın 3. gün regresyon `algo_test`'i (22 model) ile denemeler yaptık (10.000'lik örnekte):**
+   - A. Tüm sütunlar: CatBoost 0,891
+   - B. Tarih sütunları olmadan: 0,844
+   - C. Altın kural (yalnız promosyon): 0,38
+5. **Model seçtik:** Tüm sütunlarla CatBoost, 2017 verisinin tamamıyla (R² 0,950, RMSE 304).
+6. **Değişken önemine baktık:** Ürün grubu %37, promosyon %31, mağaza %27.
+7. **Kaggle dosyasını hazırladık:** Negatif tahminleri `np.where` ile 0'a çektik.
 
-**Neden bu model:** RMSLE negatif tahminleri ağır cezalandırdığı için, aynı hatayı verip negatif tahmin üretmeyen RandomForest daha güvenli bir seçimdi. Bu, Bike Sharing'de öğrendiğimiz dersin aynısı.
+**Neden bu model:** Hocanın regresyon `algo_test`'inde tüm sütunlarla birinci oldu ve her çalıştırmada aynı sonucu veriyor.
 
-**Önemli ders:** Zaman serisinde kontrol zamana göre yapılmalı: geçmişle eğitip geleceği tahmin etmeliyiz. En güçlü bilgi çoğu zaman her serinin kendi yakın geçmişidir.
-
-**Geliştirme fikri (hocaya danışılacak):** Birden çok geçmiş pencereyi üst üste koyup daha çok eğitim verisi üretmek, tatil ve petrol fiyatı dosyalarını eklemek ve hedefin logaritmasıyla eğitmek skoru iyileştirebilir. Bunların bir kısmı hocanın kodlarının dışında kalıyor.
+**Önemli dersler:**
+- Korelasyonu düşük görünen tarih ve kategori sütunları ağaç modellerine yine de bilgi verebilir.
+- Satışı sıfır olan satırlarda regresyon modeli negatif tahmin üretebilir; bunları 0'a çekmek gerekir.
+- Geçmiş günlerin ortalamaları gibi zaman serisi yöntemleri derste olmadığı için kullanılmadı; skor eski sürümden düşük olabilir.
